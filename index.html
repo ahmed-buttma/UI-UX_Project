@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phoenix Dashboard</title>
+<style>
+  :root{
+    --bg:#14110f; --panel:#1f1a17; --panel2:#2a231e; --text:#f4ece4; --muted:#b8a99a;
+    --fire:#ff7a2f; --gold:#ffc24b; --red:#e2384d; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  html[dir="rtl"] body{font-family:"Tahoma","Segoe UI",sans-serif}
+
+  .layout{
+    display:grid;min-height:100vh;
+    grid-template-columns:240px 1fr;
+    grid-template-rows:70px 1fr;
+    grid-template-areas:"side head" "side main";
+  }
+  header{grid-area:head;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;background:var(--panel);border-bottom:2px solid var(--fire)}
+  header h1{font-size:1.3rem;letter-spacing:.5px}
+  header h1 span{color:var(--fire)}
+  .lang-btn{background:var(--fire);color:#000;border:0;padding:8px 16px;border-radius:999px;font-weight:700;cursor:pointer}
+
+  aside{grid-area:side;background:var(--panel2);padding:24px 16px;display:flex;flex-direction:column;gap:8px}
+  .logo{font-size:2.2rem;text-align:center;margin-bottom:16px}
+  aside a{color:var(--muted);text-decoration:none;padding:12px 14px;border-radius:10px;transition:.2s}
+  aside a:hover,aside a.active{background:var(--fire);color:#000}
+
+  main{grid-area:main;padding:24px;display:grid;gap:20px;
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:"shapes heart" "lesson lesson" "updates updates"}
+  .card{background:var(--panel);border-radius:var(--radius);padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .card h2{font-size:1.1rem;margin-bottom:14px;color:var(--gold)}
+
+  /* Animation panel 1: CSS shapes */
+  .shapes{grid-area:shapes}
+  .stage{height:200px;display:flex;align-items:center;justify-content:space-around;
+    background:radial-gradient(circle,#2e241d,#1a1512);border-radius:12px;overflow:hidden}
+  .circle{width:60px;height:60px;border-radius:50%;background:var(--fire);animation:bounce 1.2s ease-in-out infinite}
+  .square{width:55px;height:55px;background:var(--gold);animation:spin 3s linear infinite}
+  .triangle{width:0;height:0;border-left:35px solid transparent;border-right:35px solid transparent;
+    border-bottom:60px solid var(--red);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(-40px)}50%{transform:translateY(40px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+
+  /* Animation panel 2: rotating heart */
+  .heart-card{grid-area:heart}
+  .heart-stage{perspective:600px}
+  .heart{font-size:110px;animation:rotateHeart 4s linear infinite, beat 1s ease-in-out infinite alternate;
+    filter:drop-shadow(0 0 18px rgba(226,56,77,.7))}
+  @keyframes rotateHeart{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+  @keyframes beat{from{scale:1}to{scale:1.12}}
+
+  /* Lesson */
+  .lesson{grid-area:lesson}
+  .lesson-body{max-height:260px;overflow-y:auto;padding-inline-end:10px;line-height:1.8}
+  .lesson-body h3{color:var(--fire);margin:14px 0 6px}
+  .lesson-body code{background:var(--panel2);padding:2px 6px;border-radius:6px;color:var(--gold);direction:ltr;unicode-bidi:embed}
+  .lesson-body::-webkit-scrollbar{width:8px}
+  .lesson-body::-webkit-scrollbar-thumb{background:var(--fire);border-radius:8px}
+
+  /* Updates */
+  .updates{grid-area:updates}
+  #list{list-style:none;display:flex;flex-direction:column;gap:10px}
+  #list li{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);
+    padding:12px 16px;border-radius:10px;border-inline-start:4px solid var(--fire);animation:fadeIn .3s}
+  #list li button{background:transparent;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:4px 10px;cursor:pointer}
+  #list li button:hover{background:var(--red);color:#fff}
+  .empty{color:var(--muted)}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Floating buttons */
+  .fab-wrap{position:fixed;bottom:24px;inset-inline-end:24px;display:flex;flex-direction:column;gap:12px}
+  .fab{width:56px;height:56px;border-radius:50%;border:0;font-size:1.5rem;cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.5);transition:transform .2s}
+  .fab:hover{transform:scale(1.1)}
+  .fab.add{background:var(--fire);color:#000}
+  .fab.clear{background:var(--red);color:#fff}
+
+  @media (max-width:800px){
+    .layout{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"head" "side" "main"}
+    aside{flex-direction:row;overflow-x:auto;padding:10px}
+    .logo{display:none}
+    main{grid-template-columns:1fr;grid-template-areas:"shapes" "heart" "lesson" "updates"}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo">🔥🦅</div>
+    <a href="#" class="active" data-i18n="navDash">Dashboard</a>
+    <a href="#shapes" data-i18n="navAnim">Animations</a>
+    <a href="#lesson" data-i18n="navLesson">Lesson</a>
+    <a href="#updates" data-i18n="navUpdates">Updates</a>
+  </aside>
+
+  <header>
+    <h1><span>Phoenix</span> <b data-i18n="title">Dashboard</b></h1>
+    <button class="lang-btn" id="langBtn">العربية</button>
+  </header>
+
+  <main>
+    <section class="card shapes" id="shapes">
+      <h2 data-i18n="shapesTitle">CSS Shapes</h2>
+      <div class="stage">
+        <div class="circle"></div><div class="square"></div><div class="triangle"></div>
+      </div>
+    </section>
+
+    <section class="card heart-card">
+      <h2 data-i18n="heartTitle">Rotating Heart</h2>
+      <div class="stage heart-stage"><div class="heart">🫀</div></div>
+    </section>
+
+    <section class="card lesson" id="lesson">
+      <h2 data-i18n="lessonTitle">Mini Lesson: HTML, CSS & JavaScript</h2>
+      <div class="lesson-body" id="lessonBody"></div>
+    </section>
+
+    <section class="card updates" id="updates">
+      <h2 data-i18n="updatesTitle">Updates</h2>
+      <ul id="list"></ul>
+    </section>
+  </main>
+</div>
+
+<div class="fab-wrap">
+  <button class="fab add" id="addBtn" title="Add">+</button>
+  <button class="fab clear" id="clearBtn" title="Clear">🗑</button>
+</div>
+
+<script>
+const T = {
+  en:{title:"Dashboard",navDash:"Dashboard",navAnim:"Animations",navLesson:"Lesson",navUpdates:"Updates",
+      shapesTitle:"CSS Shapes",heartTitle:"Rotating Heart",lessonTitle:"Mini Lesson: HTML, CSS & JavaScript",
+      updatesTitle:"Updates",update:"Update #",del:"Delete",empty:"No updates yet. Press + to add one.",lang:"العربية",
+      lesson:`<h3>HTML</h3><p>HTML is the structure of a web page. Elements like <code>&lt;header&gt;</code>, <code>&lt;aside&gt;</code> and <code>&lt;main&gt;</code> describe the meaning of each part.</p>
+      <h3>CSS</h3><p>CSS controls the look. This dashboard uses <code>display:grid</code> with <code>grid-template-areas</code> to place the sidebar, header and cards, and <code>@keyframes</code> to animate the shapes.</p>
+      <p>Media queries like <code>@media (max-width:800px)</code> make the layout responsive on small screens.</p>
+      <h3>JavaScript</h3><p>JavaScript adds behavior. Here it switches language and direction with <code>document.documentElement.dir</code>, and builds the updates list using <code>createElement</code> and <code>addEventListener</code>.</p>
+      <h3>Putting it together</h3><p>HTML gives the skeleton, CSS gives the style, and JavaScript gives life. Together they build interactive pages that work in any browser, even offline.</p>`},
+  ar:{title:"لوحة التحكم",navDash:"الرئيسية",navAnim:"الحركات",navLesson:"الدرس",navUpdates:"التحديثات",
+      shapesTitle:"أشكال CSS",heartTitle:"القلب الدوّار",lessonTitle:"درس قصير: HTML و CSS و JavaScript",
+      updatesTitle:"التحديثات",update:"تحديث رقم ",del:"حذف",empty:"لا يوجد تحديثات بعد. اضغط + للإضافة.",lang:"English",
+      lesson:`<h3>HTML</h3><p>لغة HTML هي هيكل صفحة الويب. العناصر مثل <code>&lt;header&gt;</code> و <code>&lt;aside&gt;</code> و <code>&lt;main&gt;</code> توضّح معنى كل جزء.</p>
+      <h3>CSS</h3><p>لغة CSS تتحكم بالشكل. هذه اللوحة تستخدم <code>display:grid</code> مع <code>grid-template-areas</code> لترتيب القائمة الجانبية والعنوان والبطاقات، و <code>@keyframes</code> لتحريك الأشكال.</p>
+      <p>استعلامات الوسائط مثل <code>@media (max-width:800px)</code> تجعل التصميم متجاوباً مع الشاشات الصغيرة.</p>
+      <h3>JavaScript</h3><p>لغة JavaScript تضيف التفاعل. هنا تقوم بتبديل اللغة والاتجاه عبر <code>document.documentElement.dir</code>، وتبني قائمة التحديثات باستخدام <code>createElement</code> و <code>addEventListener</code>.</p>
+      <h3>الخلاصة</h3><p>HTML هو الهيكل، و CSS هو المظهر، و JavaScript هو الحياة. معاً يبنون صفحات تفاعلية تعمل على أي متصفح حتى بدون إنترنت.</p>`}
+};
+
+let lang = "en";
+let updates = [];
+let counter = 0;
+
+const list = document.getElementById("list");
+
+function applyLang(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t[el.dataset.i18n]);
+  document.getElementById("lessonBody").innerHTML = t.lesson;
+  document.getElementById("langBtn").textContent = t.lang;
+  render();
+}
+
+function render(){
+  const t = T[lang];
+  list.innerHTML = "";
+  if(updates.length === 0){
+    const li = document.createElement("p");
+    li.className = "empty";
+    li.textContent = t.empty;
+    list.appendChild(li);
+    return;
+  }
+  updates.forEach(num => {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    span.textContent = t.update + num;
+    const btn = document.createElement("button");
+    btn.textContent = t.del;
+    btn.addEventListener("click", () => {
+      updates = updates.filter(n => n !== num);
+      render();
+    });
+    li.append(span, btn);
+    list.appendChild(li);
+  });
+}
+
+document.getElementById("addBtn").addEventListener("click", () => {
+  counter++;
+  updates.push(counter);
+  render();
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  updates = [];
+  counter = 0;
+  render();
+});
+
+document.getElementById("langBtn").addEventListener("click", () => {
+  lang = lang === "en" ? "ar" : "en";
+  applyLang();
+});
+
+applyLang();
+</script>
+</body>
+</html>

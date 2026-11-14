@@ -1,0 +1,11 @@
+Build a single-file web page (index.html, all HTML, CSS and JavaScript inside it, no libraries, works offline) that recreates a dashboard from my UI/UX course demo, with a dark "phoenix" theme (dark brown background, fire-orange and gold accents).
+
+Requirements:
+1. Layout with CSS Grid using grid-template-areas: a sidebar on the side, a header on top, and a main area with cards. Make it responsive: on screens under 800px the sidebar becomes a horizontal bar on top and the cards stack in one column.
+2. The header shows the title and a button to switch between English and Arabic. Arabic must switch the page to right-to-left (dir="rtl") and translate all text, including the sidebar, card titles and the lesson.
+3. Two animation panels:
+   - Panel 1: animated CSS shapes made only with CSS (a bouncing circle, a spinning square, and a pulsing triangle) using @keyframes.
+   - Panel 2: an anatomical heart (🫀) that rotates in 3D and beats.
+4. A scrollable lesson card (fixed max height with overflow scroll) explaining HTML, CSS and JavaScript simply, in both languages.
+5. Floating buttons in the bottom corner: "+" adds a numbered update ("Update #1", "Update #2", ...) to an updates list, and a trash button clears the whole list. Each update has its own Delete button to remove only that one. Show an empty-state message when there are no updates.
+6. Use semantic tags (header, aside, main, section) and clean, commented code.
