@@ -22,3 +22,8 @@ Download or clone the repo and open `index.html` in any browser. No installation
 - **Name:** Ahmed Yaser Mahdi Buttma
 - **ID:** 202404228
 - Bethlehem University
+
+Evaluation:
+4/10
+does not meet the requirements. 
+
